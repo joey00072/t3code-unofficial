@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { languageSearchTerms } from "@t3tools/client-runtime/locales";
 import { msg, type Msg } from "gt-i18n";
 import { useMemo, useState } from "react";
+import { Platform } from "nitro-ui-core";
 import { useNavigation } from "nitro-ui-navigation";
 import type { StackNavigationProp } from "nitro-ui-navigation";
 import { Text, View } from "nitro-ui-renderer";
@@ -239,6 +240,7 @@ function settingsSections(input: {
             msg({ context: "settings search keyword" })`pair`,
             msg({ context: "settings search keyword" })`add environment`,
             msg({ context: "settings search keyword" })`remote`,
+            ...(Platform.OS === "android" ? [msg("Background thread sync")] : []),
             "tailscale",
           ],
           open: openPage("Environments"),

@@ -4,7 +4,12 @@ import { installThreadOutboxDelivery } from "./state/threadOutboxDelivery";
 import * as Linking from "expo-linking";
 import * as SplashScreen from "expo-splash-screen";
 import { requireNativeModule } from "expo";
-import { useLocale } from "gt-react-native";
+import { createBackgroundThreadSyncAtom } from "@t3tools/client-runtime/state/connections";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import { mobilePreferencesAtom } from "./state/preferences";
+import { backgroundThreadSyncAvailable, configureThreadSync } from "./native/backgroundThreadSync";
+import { useGT, useLocale } from "gt-react-native";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AppState, Platform, StatusBar } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -64,6 +69,7 @@ import {
 } from "./state/use-composer-drafts";
 import {
   environmentThreadShells,
+  useLiveThreadRows,
   foregroundReturnsAtom,
   installIdleThreadPages,
   threadEnvironment,
@@ -412,6 +418,27 @@ export default function App() {
   );
 }
 
+const backgroundThreadSyncAtom = createBackgroundThreadSyncAtom(
+  environmentCatalog.catalogValueAtom,
+  Atom.make((get) => {
+    const preferences = get(mobilePreferencesAtom);
+    return AsyncResult.isSuccess(preferences) && preferences.value.backgroundThreadSync === true;
+  }),
+);
+
+function BackgroundThreadSync() {
+  const gt = useGT();
+  const enabled = useAtomValue(backgroundThreadSyncAtom);
+  useLiveThreadRows(enabled);
+  const title = enabled ? gt`Syncing threads in the background` : null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Android needs the opt-in and localized notification before the activity pauses.
+  useEffect(() => {
+    configureThreadSync(title);
+    return () => configureThreadSync(null);
+  }, [title]);
+  return null;
+}
+
 function AppContent() {
   const { themeAppearance } = useAppearancePreferences();
   const navigationTheme = useMobileNavigationTheme();
@@ -427,6 +454,7 @@ function AppContent() {
   return (
     <>
       {hasCloudPublicConfig() ? <ConnectLaunch /> : <SplashScreenCoordinator />}
+      {backgroundThreadSyncAvailable ? <BackgroundThreadSync /> : null}
       <QuickActionsLanguage />
       <SubscriptionUsageCoordinator />
       <ConnectDeviceApprovalCoordinator />

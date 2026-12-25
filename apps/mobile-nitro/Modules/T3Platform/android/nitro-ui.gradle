@@ -6,3 +6,5 @@ dependencies {
   implementation("androidx.core:core:1.17.0")
   implementation("androidx.lifecycle:lifecycle-process:2.9.3")
 }
+
+android.sourceSets.main.java.srcDir(new File(rootProject.projectDir, "../../mobile/modules/t3-native-controls/android/src/main/java/com/t3tools/sync"))

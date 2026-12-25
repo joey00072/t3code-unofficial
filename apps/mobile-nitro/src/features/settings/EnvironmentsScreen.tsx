@@ -3,6 +3,10 @@ import { hasRelayRoute } from "@t3tools/client-runtime/connection";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { Fragment, useState } from "react";
+import { Platform } from "nitro-ui-core";
+import { preferencesAtom, savePreferences } from "../../state/preferences.ts";
+import { GroupedSection } from "../../ui/Grouped.tsx";
+import { ToggleRow } from "./controls.tsx";
 import { useNavigation } from "nitro-ui-navigation";
 import type { StackNavigationProp } from "nitro-ui-navigation";
 import { Text, View } from "nitro-ui-renderer";
@@ -26,6 +30,7 @@ export function EnvironmentsScreen() {
   const navigation = useNavigation<StackNavigationProp<SettingsRoutes>>();
   const presentations = [...useAtomValue(environmentPresentations.presentationsAtom).values()];
   const signedIn = useAtomValue(cloudAccountAtom) !== null;
+  const backgroundThreadSync = useAtomValue(preferencesAtom, (value) => value.backgroundThreadSync);
   const [refreshing, setRefreshing] = useState(false);
   const pinned = presentations.filter((presentation) => presentation.entry.pinned === true);
   const local = presentations.filter(
@@ -159,6 +164,22 @@ export function EnvironmentsScreen() {
           )
         ) : null}
         <CloudEnvironmentRows key="cloud" connected={cloud} onOpenEnvironment={open} />
+        {Platform.OS === "android" ? (
+          <View key="background-sync" layout={{ paddingTop: 20 }}>
+            <GroupedSection>
+              <ToggleRow
+                title={m(msg("Background thread sync"))}
+                description={m(
+                  msg(
+                    "Keep connections open for up to 30 minutes after you leave the app. Shows a notification and may use more battery and data.",
+                  ),
+                )}
+                value={backgroundThreadSync}
+                onChange={(value) => void savePreferences({ backgroundThreadSync: value })}
+              />
+            </GroupedSection>
+          </View>
+        ) : null}
       </ScrollPage>
     </View>
   );

@@ -31,6 +31,7 @@ const platformInputs: Record<NativePlatform, ReadonlyArray<string>> = {
   ios: [`${app}/ios`],
   android: [
     `${app}/android`,
+    "apps/mobile/modules/t3-native-controls/android/src/main/java/com/t3tools/sync",
     // android/app/build.gradle.kts and Modules/T3Terminal/android/nitro-ui.cmake.
     "apps/mobile/modules/t3-terminal/android/src/main/jniLibs",
     "native/libghostty-vt/include",

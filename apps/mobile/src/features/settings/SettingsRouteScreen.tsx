@@ -17,6 +17,7 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { useAuth, useUser } from "@clerk/expo";
 import { useNavigationState } from "@react-navigation/native";
 import { use, type ComponentProps } from "react";
+import { backgroundThreadSyncAvailable } from "../../native/backgroundThreadSync";
 import { Platform, View } from "react-native";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
 import { deriveProjectGroupLabel } from "@t3tools/client-runtime/state/project-grouping";
@@ -166,6 +167,7 @@ function environmentsRow(label: string, count: number): SettingsListRow {
     label,
     value: `${count}`,
     valuePosition: "trailing",
+    terms: backgroundThreadSyncAvailable ? [msg("Background thread sync")] : [],
     target: "SettingsEnvironments",
   };
 }

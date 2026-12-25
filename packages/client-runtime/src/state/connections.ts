@@ -36,6 +36,14 @@ export function* enabledEnvironmentIds(
   }
 }
 
+/** Do not keep a phone awake when it has no subscriptions to maintain. */
+export function createBackgroundThreadSyncAtom(
+  catalog: Atom.Atom<EnvironmentCatalogState>,
+  optedIn: Atom.Atom<boolean>,
+) {
+  return Atom.make((get) => get(optedIn) && !enabledEnvironmentIds(get(catalog)).next().done);
+}
+
 /** The user switched this environment off; an environment the catalog lacks is not off. */
 export function environmentTurnedOff(
   catalog: EnvironmentCatalogState,
