@@ -11,6 +11,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText as Text } from "../../components/ui/AppText";
 
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { backgroundThreadSyncAvailable } from "../../native/backgroundThreadSync";
+import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
+import { SettingsSection } from "./components/SettingsSection";
+import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { CloudEnvironmentRows } from "../connection/CloudEnvironmentRows";
 import { LocalEnvironmentList } from "../connection/LocalEnvironmentList";
@@ -28,6 +33,28 @@ import {
 } from "../showcase/showcaseEnvironmentRows";
 
 const SHOWCASE_ENABLED = process.env.EXPO_PUBLIC_SHOWCASE === "1";
+
+function BackgroundThreadSyncSetting() {
+  const gt = useGT();
+  const preferences = useAtomValue(mobilePreferencesAtom);
+  const save = useAtomCommand(saveMobilePreferences);
+  const ready = AsyncResult.isSuccess(preferences) && !preferences.waiting;
+  return (
+    <View className="mt-5">
+      <SettingsSection>
+        <SettingsSwitchRow
+          label={gt`Background thread sync`}
+          subtitle={gt`Keep connections open for up to 30 minutes after you leave the app. Shows a notification and may use more battery and data.`}
+          disabled={!ready}
+          value={
+            AsyncResult.isSuccess(preferences) && preferences.value.backgroundThreadSync === true
+          }
+          onValueChange={(backgroundThreadSync) => void save({ backgroundThreadSync })}
+        />
+      </SettingsSection>
+    </View>
+  );
+}
 
 export function SettingsEnvironmentsRouteScreen() {
   const gt = useGT();
@@ -206,6 +233,7 @@ export function SettingsEnvironmentsRouteScreen() {
               }
             : {})}
         />
+        {backgroundThreadSyncAvailable ? <BackgroundThreadSyncSetting /> : null}
         <PullRequestRoutingSettings />
       </ScrollView>
     </SettingsScreen>

@@ -46,6 +46,7 @@ import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.callAndForget
 import com.margelo.nitro.renderer.AndroidHost
+import com.t3tools.sync.ThreadSyncService
 import java.io.File
 import java.io.IOException
 import java.math.BigInteger
@@ -278,6 +279,10 @@ class HybridT3Platform : HybridT3PlatformSpec() {
     val version = info.versionName ?: "0.0.0"
     val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
     return "$version ($code)"
+  }
+
+  override fun configureThreadSync(title: String?) {
+    ThreadSyncService.configure(AndroidHost.context, title)
   }
 
   override fun getAppState(): String = AndroidDeviceSignals.appState
@@ -1081,9 +1086,12 @@ private object AndroidDeviceSignals {
           if (becameForeground) updateState("active")
         }
         override fun onActivityResumed(activity: Activity) {
+          ThreadSyncService.stop(activity)
           updateState("active")
         }
-        override fun onActivityPaused(activity: Activity) {}
+        override fun onActivityPaused(activity: Activity) {
+          ThreadSyncService.start(activity)
+        }
         override fun onActivityStopped(activity: Activity) {
           // The recreated activity's onActivityStarted re-increments, so always decrement here.
           val wentBackground = synchronized(lock) {

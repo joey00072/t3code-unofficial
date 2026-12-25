@@ -141,6 +141,9 @@ export declare class T3Platform extends HybridObject {
   /** Removes the cache file or directory at `path`; absent paths are fine. Off the main thread. */
   removeCacheFiles(path: string): Promise<void>;
 
+  /** Android only. Supplying a notification title enables sync while away. */
+  configureThreadSync(title: string | undefined): void;
+
   /** The app's state: `active`, `inactive` or `background`. */
   getAppState(): string;
 

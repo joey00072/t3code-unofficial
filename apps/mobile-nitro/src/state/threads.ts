@@ -200,11 +200,11 @@ export function useThreadListOnScreen(visible: boolean) {
 }
 
 /**
- * For a view that plans from the server's rows (Arrange): while it is mounted, rows show as they
- * come, as with no list on screen. A replay still waits until its environment is live.
+ * Show each environment's updates independently for Arrange and background sync.
+ * A replay still waits until its environment is live.
  */
-export function useLiveThreadRows() {
-  useAtomMount(liveThreadRowView.mount);
+export function useLiveThreadRows(enabled = true) {
+  useAtomMount(enabled ? liveThreadRowView.mount : noViewAtom);
 }
 
 const NULL_ROW_KEY_ATOM = Atom.make<string | null>(null).pipe(

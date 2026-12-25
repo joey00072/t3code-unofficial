@@ -31,6 +31,8 @@ final class HybridT3Platform: HybridT3PlatformSpec {
     }
   }
 
+  func configureThreadSync(title: String?) throws {}
+
   func getAppState() throws -> String { DeviceSignals.shared.appState }
 
   func getLastBackgroundDurationMs() throws -> Double? {

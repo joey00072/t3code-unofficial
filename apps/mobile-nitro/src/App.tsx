@@ -58,7 +58,10 @@ import { subscribeTabSplitLayout } from "./navigation/splitView.ts";
 import type { RootRoutes, TabRoutes, TabStackRoutes, UsageRoutes } from "./routes.ts";
 import { beginNewChat, restoreUnsentNewChats } from "./state/newChat.ts";
 import { preferencesAtom, preferencesLoadedAtom } from "./state/preferences.ts";
-import { installIdleThreadPages } from "./state/threads.ts";
+import { createBackgroundThreadSyncAtom } from "@t3tools/client-runtime/state/connections";
+import { environmentCatalog } from "./state/environments.ts";
+import { t3Platform } from "./platform/native.ts";
+import { useLiveThreadRows, installIdleThreadPages } from "./state/threads.ts";
 import { appAtomRegistry } from "./state/registry.ts";
 import { workspaceConnections } from "./state/threadList.ts";
 import { installMovedThreadDrafts } from "./state/threadRun.ts";
@@ -162,6 +165,23 @@ const ROUTE_FOR_TAB: Readonly<Record<NavigationTab, keyof TabRoutes>> = {
   usage: "UsageTab",
 };
 
+const backgroundThreadSyncAtom = createBackgroundThreadSyncAtom(
+  environmentCatalog.catalogValueAtom,
+  Atom.make((get) => get(preferencesAtom).backgroundThreadSync),
+);
+
+function BackgroundThreadSync() {
+  const m = useMessages();
+  const enabled = useAtomValue(backgroundThreadSyncAtom);
+  useLiveThreadRows(enabled);
+  const title = enabled ? m(msg("Syncing threads in the background")) : undefined;
+  useEffect(() => {
+    t3Platform().configureThreadSync(title);
+    return () => t3Platform().configureThreadSync(undefined);
+  }, [title]);
+  return null;
+}
+
 export function App() {
   // Restore unsent threads once navigation mounts.
   useEffect(() => {
@@ -195,6 +215,7 @@ export function App() {
 
   return (
     <RegistryContext.Provider value={appAtomRegistry}>
+      {Platform.OS === "android" ? <BackgroundThreadSync /> : null}
       <ConnectDeviceApprovalCoordinator />
       <WidgetSyncCoordinator />
       <NavigationContainer

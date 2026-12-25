@@ -21,9 +21,10 @@ consume the runtime. Keeping retry and session ownership here prevents competing
   the existing subscriptions because the socket has delivered all earlier updates. Desktop uses
   Electron's resume event because the window can stay visible across sleep. Ordinary visibility
   changes still give a busy host time to answer.
-- Android stops JS timers while the app is in the background (iOS runs them only during its short
-  background grace). Pings, debounces, and periodic checks go quiet there, so anything that must
-  reach a host as the app backgrounds is sent from the AppState event, not behind a timer.
+- React Native on Android pauses JS timers in the background unless a headless task is running.
+  Optional background thread sync uses one to keep the existing supervisor running, but Android
+  can deny or end the service. iOS grants only a short grace period. Send anything that must
+  reach a host as the app backgrounds from the AppState event, not behind a timer.
 - The [registry](../../packages/client-runtime/src/connection/registry.ts) scopes connections by
   environment. An involuntary disconnect keeps the registration and cached projections; explicit
   removal closes the scope and clears credentials, caches, and drafts. Cloud-account changes apply
